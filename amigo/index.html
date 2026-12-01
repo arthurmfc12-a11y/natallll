@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amigo Secreto Natalino - PokéSantas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Biblioteca para gerar QR Codes -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <style>
+        /* Fundo natalino aconchegante */
+        body {
+            background: linear-gradient(135deg, #7f1d1d 0%, #14532d 100%);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Efeito de Neve Caindo no Fundo */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            background: #ffffff;
+            border-radius: 50%;
+            opacity: 0.8;
+            animation: fall linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) translateX(0);
+            }
+            50% {
+                transform: translateY(50vh) translateX(20px);
+            }
+            100% {
+                transform: translateY(105vh) translateX(-20px);
+            }
+        }
+
+        /* Garantir que o app fique acima da neve */
+        #app-container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 4px solid #f87171;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800 flex flex-col items-center justify-center p-4">
+
+    <!-- Gerador de Neve Dinâmica no Fundo -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const numSnowflakes = 35;
+            for (let i = 0; i < numSnowflakes; i++) {
+                const flake = document.createElement('div');
+                flake.classList.add('snowflake');
+                flake.style.left = `${Math.random() * 100}vw`;
+                flake.style.top = `-${Math.random() * 20}vh`;
+                const size = Math.random() * 6 + 3;
+                flake.style.width = `${size}px`;
+                flake.style.height = `${size}px`;
+                flake.style.animationDuration = `${Math.random() * 5 + 3}s`;
+                flake.style.animationDelay = `${Math.random() * 5}s`;
+                document.body.appendChild(flake);
+            }
+        });
+    </script>
+
+    <div id="app-container" class="w-full max-w-md rounded-3xl shadow-2xl p-6 relative overflow-hidden">
+        
+        <!-- Cabeçalho Festivo -->
+        <div class="text-center mb-4">
+            <div class="flex justify-center items-center gap-2 mb-1">
+                <span class="text-2xl animate-bounce">🎅</span>
+                <span class="text-3xl">🎄</span>
+                <span class="text-2xl animate-bounce" style="animation-delay: 0.2s;">🎁</span>
+            </div>
+            <h1 class="text-2xl font-extrabold text-red-700 tracking-wide">PokéSantas Secret</h1>
+            <p class="text-xs font-medium text-emerald-700 bg-emerald-100 py-1 px-3 rounded-full inline-block mt-1">✨ Limite Fixo: R$ 50,00 ✨</p>
+        </div>
+
+        <!-- 1. OAK AUTH (Identificação Estrita) -->
+        <div id="oak-auth-section" class="space-y-4">
+            <div class="bg-red-50 border-2 border-dashed border-red-300 p-3 rounded-xl text-center">
+                <h2 class="text-md font-bold text-red-800">Bem-vindo(a), Treinador(a)!</h2>
+                <p class="text-xs text-gray-600 mt-0.5">Entre ou cadastre-se para organizar seu Amigo Secreto.</p>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Usuário:</label>
+                <input type="text" id="oak-username" class="mt-1 block w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl shadow-inner focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm bg-gray-50" placeholder="Ex: Red_Natalino">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Senha:</label>
+                <input type="password" id="oak-password" class="mt-1 block w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl shadow-inner focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm bg-gray-50" placeholder="••••••••">
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button type="button" onclick="oakLoginTrainer()" class="w-1/2 bg-gradient-to-r from-red-600 to-red-700 text-white py-2.5 px-4 rounded-xl font-bold shadow-md hover:from-red-700 hover:to-red-800 transition transform active:scale-95 cursor-pointer">Entrar</button>
+                <button type="button" onclick="oakRegisterTrainer()" class="w-1/2 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white py-2.5 px-4 rounded-xl font-bold shadow-md hover:from-emerald-700 hover:to-emerald-800 transition transform active:scale-95 cursor-pointer">Cadastrar</button>
+            </div>
+        </div>
+
+        <!-- 2. DITTO CREATOR (Criador de Avatar de Corpo Inteiro SVG) -->
+        <div id="ditto-avatar-section" class="hidden space-y-3">
+            <div class="text-center bg-emerald-50 border border-emerald-200 p-2 rounded-xl">
+                <h2 class="text-sm font-bold text-emerald-800">Monte seu Personagem Natalino! 🎨</h2>
+            </div>
+            <div id="ditto-preview" class="flex justify-center my-1 bg-gradient-to-b from-gray-50 to-gray-100 p-3 rounded-2xl border-2 border-dashed border-gray-300 shadow-inner">
+                <!-- SVG Dinâmico do Personagem Inteiro -->
+            </div>
+            
+            <div class="space-y-2 max-h-52 overflow-y-auto pr-1 text-xs">
+                <div>
+                    <label class="font-bold text-gray-700">Gênero:</label>
+                    <select id="ditto-gender" onchange="dittoToggleGenderOptions(); dittoUpdateAvatar();" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50 font-medium">
+                        <option value="male">Masculino</option>
+                        <option value="female">Feminino</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-gray-700">Tom de Pele:</label>
+                    <select id="ditto-skin" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50 font-medium">
+                        <option value="#fcd34d">Branco (Claro)</option>
+                        <option value="#d97706">Pardo (Médio)</option>
+                        <option value="#78350f">Preto (Escuro)</option>
+                        <option value="#fde047">Amarelo</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-gray-700">Cor do Cabelo:</label>
+                    <select id="ditto-hair-color" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50 font-medium">
+                        <option value="#1f2937">Preto</option>
+                        <option value="#92400e">Castanho</option>
+                        <option value="#b45309">Ruivo</option>
+                        <option value="#f59e0b">Loiro</option>
+                        <option value="#ffffff">Branco Neve</option>
+                    </select>
+                </div>
+
+                <!-- Opções Masculinas -->
+                <div id="options-male" class="space-y-2 border-t border-gray-200 pt-2">
+                    <div>
+                        <label class="font-bold text-gray-700">Cabelo Masculino:</label>
+                        <select id="ditto-hair-male" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                            <option value="short">Curtinho</option>
+                            <option value="straight">Liso</option>
+                            <option value="curly">Cacheado</option>
+                            <option value="long">Longo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-gray-700">Roupa Superior (Masculino):</label>
+                        <select id="ditto-shirt-male" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                            <option value="#dc2626">Jaqueta Vermelha</option>
+                            <option value="#1f2937">Blusa Social</option>
+                            <option value="#374151">Terno</option>
+                            <option value="#b91c1c">Roupa de Papai Noel</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-gray-700">Calça (Masculino):</label>
+                        <select id="ditto-pants-male" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                            <option value="#111827">Calça Preta</option>
+                            <option value="#dc2626">Calça Vermelha</option>
+                            <option value="#991b1b">Calça do Papai Noel</option>
+                            <option value="#1f2937">Calça Social</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-gray-700">Sapato (Masculino):</label>
+                        <select id="ditto-shoe-male" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                            <option value="#fef08a">Pantufa</option>
+                            <option value="#f97316">Sandália</option>
+                            <option value="#1f2937">Sapato Social</option>
+                            <option value="#ffffff">Tênis</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Opções Femininas -->
+                <div id="options-female" class="space-y-2 border-t border-gray-200 pt-2 hidden">
+                    <div>
+                        <label class="font-bold text-gray-700">Cabelo Feminino:</label>
+                        <select id="ditto-hair-female" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                            <option value="long-straight">Longo Liso</option>
+                            <option value="long-curly">Longo Cacheado</option>
+                            <option value="long-wavy">Longo Ondulado</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-gray-700">Roupa Superior / Vestido (Feminino):</label>
+                        <select id="ditto-shirt-female" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                            <option value="#dc2626">Vestido Vermelho</option>
+                            <option value="#111827">Cropped Preto</option>
+                            <option value="#dc2626">Cropped Vermelho</option>
+                            <option value="#b91c1c">Blusa Social Vermelha</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-gray-700">Vestimenta Inferior / Saia (Feminino):</label>
+                        <select id="ditto-pants-female" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                            <option value="#2563eb">Calça Jeans</option>
+                            <option value="#dc2626">Calça Vermelha</option>
+                            <option value="#991b1b">Saia Vermelha</option>
+                            <option value="#111827">Calça Jeans Preta</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-gray-700">Sapato (Feminino):</label>
+                        <select id="ditto-shoe-female" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                            <option value="#be185d">Salto</option>
+                            <option value="#1f2937">Sapato Normal</option>
+                            <option value="#ffffff">Adidas</option>
+                            <option value="#facc15">Rasteirinha</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-gray-700">Acessório de Cabelo:</label>
+                        <select id="ditto-hair-acc" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                            <option value="none">Nenhum</option>
+                            <option value="tiara">Tiara</option>
+                            <option value="xuxa">Xuxa (Elástico)</option>
+                            <option value="tied">Cabelo Amarrado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Acessórios Gerais / Rosto -->
+                <div class="border-t border-gray-200 pt-2 space-y-2">
+                    <div>
+                        <label class="font-bold text-gray-700">Acessório de Rosto / Extra:</label>
+                        <select id="ditto-face-acc" onchange="dittoUpdateAvatar()" class="w-full border-2 border-gray-200 rounded-lg p-1.5 bg-gray-50">
+                            <option value="none">Nenhum</option>
+                            <option value="glasses">Óculos</option>
+                            <option value="santa-hat">Gorro de Papai Noel</option>
+                            <option value="sunglasses">Óculos Escuro</option>
+                            <option value="shoulder-pet">Bichinho de Ombro</option>
+                            <option value="headband-jesus">Faixa "100% Jesus"</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" onclick="dittoSaveAvatar()" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm shadow-md hover:from-emerald-700 hover:to-emerald-800 transition cursor-pointer mt-2">Salvar Avatar e Continuar</button>
+        </div>
+
+        <!-- 3. PIKACHU HUB & 4. CHARIZARD FRIENDS (Dashboard Principal) -->
+        <div id="pikachu-hub-section" class="hidden space-y-4">
+            <div class="flex justify-between items-center bg-red-50 border border-red-200 p-3 rounded-2xl shadow-inner">
+                <div class="flex items-center gap-3">
+                    <div id="pikachu-my-avatar" class="w-12 h-12 flex items-center justify-center bg-white rounded-full shadow border border-red-200 overflow-hidden"></div>
+                    <div>
+                        <p class="text-[10px] font-bold text-gray-500 uppercase">Seu ID (8 dígitos):</p>
+                        <span id="pikachu-uid" class="font-mono font-extrabold text-red-600 text-sm">--------</span>
+                    </div>
+                </div>
+                <button type="button" onclick="oakLogout()" class="text-xs bg-gray-200 px-3 py-1.5 rounded-xl font-bold text-gray-700 hover:bg-gray-300 transition cursor-pointer">Sair</button>
+            </div>
+
+            <!-- Gerenciamento de Salas -->
+            <div class="space-y-2 border-t border-gray-200 pt-3">
+                <h3 class="font-bold text-gray-800 text-sm flex items-center gap-1">🏠 Salas de Amigo Secreto <span class="text-xs text-red-600">(R$ 50,00)</span></h3>
+                <div class="flex gap-2">
+                    <button type="button" onclick="snorlaxOpenCreateModal()" class="w-1/2 bg-gradient-to-r from-red-600 to-red-700 text-white py-2.5 rounded-xl font-bold text-xs shadow hover:from-red-700 hover:to-red-800 transition cursor-pointer">Criar Sala</button>
+                    <button type="button" onclick="snorlaxOpenJoinModal()" class="w-1/2 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white py-2.5 rounded-xl font-bold text-xs shadow hover:from-emerald-700 hover:to-emerald-800 transition cursor-pointer">Entrar na Sala</button>
+                </div>
+            </div>
+
+            <!-- Seção de Amigos -->
+            <div class="border-t border-gray-200 pt-3">
+                <h3 class="font-bold text-gray-800 mb-2 text-sm">👥 Adicionar Amigo por ID</h3>
+                <div class="flex gap-2">
+                    <input type="text" id="friend-search-id" placeholder="ID de 8 dígitos" maxlength="8" class="border-2 border-gray-200 rounded-xl px-3 py-2 flex-grow text-sm bg-gray-50 font-mono">
+                    <button type="button" onclick="charizardAddFriend()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow hover:bg-blue-700 transition cursor-pointer">Adicionar</button>
+                </div>
+                <ul id="friend-list-container" class="mt-3 space-y-2 max-h-32 overflow-y-auto text-sm pr-1">
+                    <!-- Lista dinâmica de amigos -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 5. ROTOM ROOM VIEW (Painel da Sala Ativa) -->
+        <div id="rotom-room-section" class="hidden space-y-3">
+            <button type="button" onclick="rotomLeaveRoom()" class="text-xs bg-gray-100 border border-gray-300 px-3 py-1.5 rounded-xl font-bold hover:bg-gray-200 cursor-pointer">&larr; Voltar ao Hub</button>
+            <div class="bg-red-50 border-2 border-red-200 p-3 rounded-2xl text-center shadow-inner">
+                <h3 id="rotom-room-name" class="font-extrabold text-red-700 text-lg">Nome da Sala</h3>
+                <p class="text-xs text-gray-600 mt-1">ID: <span id="rotom-room-id" class="font-mono font-bold text-red-600"></span> | Pass Key: <span id="rotom-room-passkey" class="font-mono font-bold"></span></p>
+                <div class="my-3 flex justify-center bg-white p-2 rounded-xl shadow inline-block border">
+                    <canvas id="rotom-qrcode-canvas"></canvas>
+                </div>
+                <p class="text-[10px] text-gray-500 font-medium">Escaneie o QR Code ou compartilhe o ID da sala para outros entrarem!</p>
+            </div>
+            <div>
+                <h4 class="font-bold text-xs text-gray-700 mb-1">🎁 Membros na Sala:</h4>
+                <ul id="rotom-members-list" class="space-y-1.5 text-sm bg-gray-50 p-2.5 rounded-xl border max-h-24 overflow-y-auto"></ul>
+            </div>
+            <div class="pt-1">
+                <button type="button" onclick="rotomDrawNames()" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 text-white py-2.5 rounded-xl font-bold text-sm shadow hover:from-amber-600 hover:to-amber-700 transition cursor-pointer">🎲 Realizar Sorteio</button>
+            </div>
+            <div id="rotom-result-box" class="hidden bg-emerald-50 border-2 border-emerald-300 p-3 rounded-2xl text-center shadow-md">
+                <p class="text-xs font-bold text-emerald-800">✨ Seu Amigo Secreto é: ✨</p>
+                <p id="rotom-secret-target" class="font-extrabold text-xl text-emerald-900 mt-1"></p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modais Auxiliares para Salas -->
+    <div id="modal-room" class="hidden fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white text-gray-800 p-6 rounded-3xl max-w-sm w-full space-y-3 shadow-2xl border-4 border-red-500">
+            <h3 id="modal-title" class="font-extrabold text-lg text-red-700 text-center">Criar Sala</h3>
+            <div id="modal-fields-container" class="space-y-2.5">
+                <!-- Preenchido dinamicamente -->
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal()" class="bg-gray-200 px-4 py-2 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-300 cursor-pointer">Cancelar</button>
+                <button type="button" id="modal-btn-action" class="bg-red-600 text-white px-4 py-2 rounded-xl text-sm font-bold shadow hover:bg-red-700 cursor-pointer">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <script>
+        // CONFIGURAÇÃO DO FIREBASE 
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_AUTH_DOMAIN",
+            databaseURL: "SEU_DATABASE_URL",
+            projectId: "SEU_PROJECT_ID",
+            storageBucket: "SUA_STORAGE_BUCKET",
+            messagingSenderId: "SUA_MESSAGING_SENDER_ID",
+            appId: "SUA_APP_ID"
+        };
+
+        let db = null;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.database();
+        } catch (e) {
+            console.warn("Firebase não inicializado com credenciais válidas.");
+        }
+
+        let currentTrainerKey = null;
+        let currentTrainerData = null;
+        let activeRoomId = null;
+
+        // --- 1. OAK AUTH ---
+        function oakRegisterTrainer() {
+            const user = document.getElementById('oak-username').value.trim();
+            const pass = document.getElementById('oak-password').value;
+            if(!user || !pass) return alert("Preencha usuário e senha!");
+
+            if (!db) {
+                proceedRegistration(user, pass, "99999999", "local_key_" + Date.now());
+                return;
+            }
+
+            db.ref('trainers').orderByChild('username').equalTo(user).once('value', snapshot => {
+                if(snapshot.exists()) {
+                    alert("Este usuário já existe! Escolha outro.");
+                } else {
+                    const uniqueId = Math.floor(10000000 + Math.random() * 90000000).toString();
+                    const newRef = db.ref('trainers').push();
+                    proceedRegistration(user, pass, uniqueId, newRef.key, newRef);
+                }
+            }).catch(() => alert("Erro ao conectar com o Firebase."));
+        }
+
+        function proceedRegistration(user, pass, uniqueId, key, ref = null) {
+            const trainerObj = {
+                uid: uniqueId,
+                username: user,
+                password: pass,
+                avatar: "",
+                friends: {}
+            };
+            const saveAction = ref ? ref.set(trainerObj) : Promise.resolve();
+            saveAction.then(() => {
+                currentTrainerKey = key;
+                currentTrainerData = trainerObj;
+                document.getElementById('oak-auth-section').classList.add('hidden');
+                document.getElementById('ditto-avatar-section').classList.remove('hidden');
+                dittoToggleGenderOptions();
+                dittoUpdateAvatar();
+            });
+        }
+
+        function oakLoginTrainer() {
+            const user = document.getElementById('oak-username').value.trim();
+            const pass = document.getElementById('oak-password').value;
+            if(!user || !pass) return alert("Preencha usuário e senha!");
+
+            if (!db) {
+                alert("Configure o Firebase para utilizar o login em rede.");
+                return;
+            }
+
+            db.ref('trainers').orderByChild('username').equalTo(user).once('value', snapshot => {
+                if(!snapshot.exists()) {
+                    alert("Usuário não encontrado!");
+                    return;
+                }
+                let foundKey = null;
+                let foundData = null;
+                snapshot.forEach(child => {
+                    foundKey = child.key;
+                    foundData = child.val();
+                });
+
+                if(foundData.password === pass) {
+                    currentTrainerKey = foundKey;
+                    currentTrainerData = foundData;
+                    document.getElementById('oak-auth-section').classList.add('hidden');
+                    if(!foundData.avatar) {
+                        document.getElementById('ditto-avatar-section').classList.remove('hidden');
+                        dittoToggleGenderOptions();
+                        dittoUpdateAvatar();
+                    } else {
+                        enterPikachuHub();
+                    }
+                } else {
+                    alert("Senha incorreta!");
+                }
+            });
+        }
+
+        function oakLogout() {
+            currentTrainerKey = null;
+            currentTrainerData = null;
+            activeRoomId = null;
+            document.getElementById('pikachu-hub-section').classList.add('hidden');
+            document.getElementById('rotom-room-section').classList.add('hidden');
+            document.getElementById('oak-auth-section').classList.remove('hidden');
+            document.getElementById('oak-username').value = '';
+            document.getElementById('oak-password').value = '';
+        }
+
+        // --- 2. DITTO CREATOR (Corpo Inteiro) ---
+        function dittoToggleGenderOptions() {
+            const gender = document.getElementById('ditto-gender').value;
+            if(gender === 'male') {
+                document.getElementById('options-male').classList.remove('hidden');
+                document.getElementById('options-female').classList.add('hidden');
+            } else {
+                document.getElementById('options-male').classList.add('hidden');
+                document.getElementById('options-female').classList.remove('hidden');
+            }
+        }
+
+        function dittoUpdateAvatar() {
+            const gender = document.getElementById('ditto-gender').value;
+            const skin = document.getElementById('ditto-skin').value;
+            const hairColor = document.getElementById('ditto-hair-color').value;
+            const faceAcc = document.getElementById('ditto-face-acc').value;
+
+            let hairSvg = '';
+            let shirtSvg = '';
+            let pantsSvg = '';
+            let shoeSvg = '';
+
+            if(gender === 'male') {
+                const hairMale = document.getElementById('ditto-hair-male').value;
+                const shirtMale = document.getElementById('ditto-shirt-male').value;
+                const pantsMale = document.getElementById('ditto-pants-male').value;
+                const shoeMale = document.getElementById('ditto-shoe-male').value;
+
+                if(hairMale === 'short') hairSvg = `<path d="M 38 32 Q 50 24 62 32" stroke="${hairColor}" stroke-width="5" fill="none"/>`;
+                else if(hairMale === 'straight') hairSvg = `<path d="M 36 32 L 50 22 L 64 32" fill="${hairColor}"/>`;
+                else if(hairMale === 'curly') hairSvg = `<circle cx="38" cy="30" r="4" fill="${hairColor}"/><circle cx="45" cy="27" r="4" fill="${hairColor}"/><circle cx="55" cy="27" r="4" fill="${hairColor}"/><circle cx="62" cy="30" r="4" fill="${hairColor}"/>`;
+                else hairSvg = `<path d="M 36 32 Q 30 45 35 55" stroke="${hairColor}" stroke-width="4" fill="none"/><path d="M 38 32 Q 50 24 62 32" stroke="${hairColor}" stroke-width="5" fill="none"/>`;
+
+                shirtSvg = `<rect x="34" y="52" width="32" height="24" rx="4" fill="${shirtMale}"/>`;
+                pantsSvg = `<rect x="38" y="76" width="10" height="16" fill="${pantsMale}"/><rect x="52" y="76" width="10" height="16" fill="${pantsMale}"/>`;
+                shoeSvg = `<rect x="35" y="92" width="13" height="5" rx="2" fill="${shoeMale}"/><rect x="52" y="92" width="13" height="5" rx="2" fill="${shoeMale}"/>`;
+
+            } else {
+                const hairFemale = document.getElementById('ditto-hair-female').value;
+                const shirtFemale = document.getElementById('ditto-shirt-female').value;
+                const pantsFemale = document.getElementById('ditto-pants-female').value;
+                const shoeFemale = document.getElementById('ditto-shoe-female').value;
+                const hairAcc = document.getElementById('ditto-hair-acc').value;
+
+                if(hairFemale === 'long-straight') hairSvg = `<path d="M 34 32 Q 25 50 30 70" stroke="${hairColor}" stroke-width="5" fill="none"/><path d="M 66 32 Q 75 50 70 70" stroke="${hairColor}" stroke-width="5" fill="none"/><path d="M 36 32 Q 50 26 64 32" stroke="${hairColor}" stroke-width="5" fill="none"/>`;
+                else if(hairFemale === 'long-curly') hairSvg = `<path d="M 33 32 Q 22 45 32 60 Q 25 70 32 80" stroke="${hairColor}" stroke-width="6" fill="none"/><path d="M 67 32 Q 78 45 68 60 Q 75 70 68 80" stroke="${hairColor}" stroke-width="6" fill="none"/><path d="M 36 32 Q 50 26 64 32" stroke="${hairColor}" stroke-width="5" fill="none"/>`;
+                else hairSvg = `<path d="M 34 32 Q 28 50 35 68" stroke="${hairColor}" stroke-width="5" fill="none"/><path d="M 66 32 Q 72 50 65 68" stroke="${hairColor}" stroke-width="5" fill="none"/><path d="M 36 32 Q 50 26 64 32" stroke="${hairColor}" stroke-width="5" fill="none"/>`;
+
+                if(hairAcc === 'tiara') hairSvg += `<path d="M 36 30 Q 50 22 64 30" stroke="#facc15" stroke-width="3" fill="none"/>`;
+                else if(hairAcc === 'xuxa') hairSvg += `<circle cx="30" cy="65" r="3" fill="#ec4899"/><circle cx="70" cy="65" r="3" fill="#ec4899"/>`;
+                else if(hairAcc === 'tied') hairSvg += `<circle cx="50" cy="30" r="6" fill="${hairColor}"/>`;
+
+                shirtSvg = `<rect x="34" y="52" width="32" height="24" rx="4" fill="${shirtFemale}"/>`;
+                pantsSvg = `<rect x="38" y="76" width="10" height="16" fill="${pantsFemale}"/><rect x="52" y="76" width="10" height="16" fill="${pantsFemale}"/>`;
+                shoeSvg = `<path d="M 35 94 L 46 94 L 48 97 L 35 97 Z" fill="${shoeFemale}"/><path d="M 54 94 L 65 94 L 65 97 L 52 97 Z" fill="${shoeFemale}"/>`;
+            }
+
+            let accSvg = '';
+            if(faceAcc === 'glasses') accSvg = `<rect x="41" y="38" width="8" height="5" rx="1" stroke="#1f2937" stroke-width="1.5" fill="none"/><rect x="51" y="38" width="8" height="5" rx="1" stroke="#1f2937" stroke-width="1.5" fill="none"/><line x1="49" y1="40" x2="51" y2="40" stroke="#1f2937" stroke-width="1.5"/>`;
+            else if(faceAcc === 'sunglasses') accSvg = `<rect x="40" y="37" width="9" height="6" rx="1" fill="#111827"/><rect x="51" y="37" width="9" height="6" rx="1" fill="#111827"/><line x1="49" y1="40" x2="51" y2="40" stroke="#111827" stroke-width="2"/>`;
+            else if(faceAcc === 'santa-hat') accSvg = `<path d="M 32 30 Q 50 6 70 30 Z" fill="#dc2626"/><circle cx="70" cy="25" r="5" fill="#ffffff"/><rect x="30" y="27" width="42" height="5" rx="2" fill="#ffffff"/>`;
+            else if(faceAcc === 'shoulder-pet') accSvg = `<circle cx="25" cy="62" r="5" fill="#10b981"/><circle cx="23" cy="59" r="2" fill="#047857"/>`;
+            else if(faceAcc === 'headband-jesus') accSvg = `<rect x="33" y="32" width="34" height="4" fill="#2563eb"/><text x="50" y="35" font-size="3" fill="#ffffff" font-weight="bold" text-anchor="middle">100% JESUS</text>`;
+
+            const svg = `
+                <svg width="120" height="130" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="48" fill="#f9fafb" stroke="#e5e7eb" stroke-width="2"/>
+                    <circle cx="50" cy="38" r="14" fill="${skin}" />
+                    ${hairSvg}
+                    ${pantsSvg}
+                    ${shirtSvg}
+                    ${shoeSvg}
+                    <circle cx="45" cy="38" r="1.5" fill="#1f2937" />
+                    <circle cx="55" cy="38" r="1.5" fill="#1f2937" />
+                    <path d="M 48 44 Q 50 46 52 44" stroke="#1f2937" stroke-width="1.5" fill="none"/>
+                    ${accSvg}
+                </svg>
+            `;
+            document.getElementById('ditto-preview').innerHTML = svg;
+        }
+
+        function dittoSaveAvatar() {
+            const svgElement = document.getElementById('ditto-preview').innerHTML;
+            currentTrainerData.avatar = svgElement;
+            const updateAction = db ? db.ref('trainers/' + currentTrainerKey).update({ avatar: svgElement }) : Promise.resolve();
+            updateAction.then(() => {
+                document.getElementById('ditto-avatar-section').classList.add('hidden');
+                enterPikachuHub();
+            });
+        }
+
+        // --- 3. PIKACHU HUB & 4. CHARIZARD FRIENDS ---
+        function enterPikachuHub() {
+            document.getElementById('pikachu-hub-section').classList.remove('hidden');
+            document.getElementById('pikachu-uid').innerText = currentTrainerData.uid;
+            document.getElementById('pikachu-my-avatar').innerHTML = currentTrainerData.avatar || '👤';
+            charizardLoadFriends();
+        }
+
+        function charizardAddFriend() {
+            const friendId = document.getElementById('friend-search-id').value.trim();
+            if(!friendId || friendId.length !== 8) return alert("Digite um ID válido de 8 dígitos!");
+            if(friendId === currentTrainerData.uid) return alert("Você não pode se adicionar!");
+
+            if(!db) return alert("Banco de dados não conectado.");
+
+            db.ref('trainers').orderByChild('uid').equalTo(friendId).once('value', snapshot => {
+                if(!snapshot.exists()) {
+                    alert("Treinador não encontrado com este ID!");
+                    return;
+                }
+                let targetKey = null;
+                let targetData = null;
+                snapshot.forEach(child => {
+                    targetKey = child.key;
+                    targetData = child.val();
+                });
+
+                db.ref(`trainers/${currentTrainerKey}/friends/${targetKey}`).set({
+                    username: targetData.username,
+                    uid: targetData.uid,
+                    avatar: targetData.avatar || ""
+                }).then(() => {
+                    alert(`Amigo ${targetData.username} adicionado com sucesso!`);
+                    document.getElementById('friend-search-id').value = '';
+                    currentTrainerData.friends = currentTrainerData.friends || {};
+                    currentTrainerData.friends[targetKey] = targetData;
+                    charizardLoadFriends();
+                });
+            });
+        }
+
+        function charizardLoadFriends() {
+            const container = document.getElementById('friend-list-container');
+            container.innerHTML = '';
+            const friends = currentTrainerData.friends || {};
+            
+            if(Object.keys(friends).length === 0) {
+                container.innerHTML = '<li class="text-gray-400 text-xs text-center py-2">Nenhum amigo adicionado ainda.</li>';
+                return;
+            }
+
+            for(let fKey in friends) {
+                let f = friends[fKey];
+                let li = document.createElement('li');
+                li.className = "flex items-center justify-between bg-white p-2 rounded-xl border shadow-sm";
+                li.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-50 border overflow-hidden">${f.avatar || '👤'}</div>
+                        <div>
+                            <p class="font-bold text-xs text-gray-800">${f.username}</p>
+                            <span class="text-[10px] text-gray-500 font-mono">ID: ${f.uid}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(li);
+            }
+        }
+
+        // --- 5. SNORLAX ROOMS & ROTOM ROOM VIEW ---
+        function snorlaxOpenCreateModal() {
+            document.getElementById('modal-title').innerText = "Criar Sala de Amigo Secreto";
+            document.getElementById('modal-fields-container').innerHTML = `
+                <input type="text" id="modal-input-name" placeholder="Nome da Sala" class="w-full border-2 border-gray-200 rounded-xl p-2.5 text-sm bg-gray-50">
+                <input type="password" id="modal-input-pass" placeholder="Pass Key (Senha da Sala)" class="w-full border-2 border-gray-200 rounded-xl p-2.5 text-sm bg-gray-50">
+            `;
+            document.getElementById('modal-btn-action').onclick = snorlaxCreateRoom;
+            document.getElementById('modal-room').classList.remove('hidden');
+        }
+
+        function snorlaxOpenJoinModal() {
+            document.getElementById('modal-title').innerText = "Entrar em Sala";
+            document.getElementById('modal-fields-container').innerHTML = `
+                <input type="text" id="modal-input-roomid" placeholder="ID da Sala (8 dígitos)" class="w-full border-2 border-gray-200 rounded-xl p-2.5 text-sm font-mono bg-gray-50">
+                <input type="password" id="modal-input-pass" placeholder="Pass Key da Sala" class="w-full border-2 border-gray-200 rounded-xl p-2.5 text-sm bg-gray-50">
+            `;
+            document.getElementById('modal-btn-action').onclick = snorlaxJoinRoom;
+            document.getElementById('modal-room').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-room').classList.add('hidden');
+        }
+
+        function snorlaxCreateRoom() {
+            const roomName = document.getElementById('modal-input-name').value.trim();
+            const passKey = document.getElementById('modal-input-pass').value.trim();
+            if(!roomName || !passKey) return alert("Preencha o nome da sala e a Pass Key!");
+
+            const roomId = Math.floor(10000000 + Math.random() * 90000000).toString();
+            
+            if(!db) {
+                closeModal();
+                rotomEnterRoom("local_room_" + roomId, { roomId, name: roomName, passKey, members: { [currentTrainerKey]: { username: currentTrainerData.username, avatar: currentTrainerData.avatar } } });
+                return;
+            }
+
+            const roomRef = db.ref('rooms').push();
+            const roomData = {
+                roomId: roomId,
+                name: roomName,
+                passKey: passKey,
+                owner: currentTrainerKey,
+                members: {
+                    [currentTrainerKey]: {
+                        username: currentTrainerData.username,
+                        avatar: currentTrainerData.avatar || ""
+                    }
+                },
+                drawings: {}
+            };
+
+            roomRef.set(roomData).then(() => {
+                closeModal();
+                rotomEnterRoom(roomRef.key, roomData);
+            });
+        }
+
+        function snorlaxJoinRoom() {
+            const roomId = document.getElementById('modal-input-roomid').value.trim();
+            const passKey = document.getElementById('modal-input-pass').value.trim();
+            if(!roomId || !passKey) return alert("Preencha o ID da sala e a Pass Key!");
+
+            if(!db) return alert("Banco de dados não conectado.");
+
+            db.ref('rooms').orderByChild('roomId').equalTo(roomId).once('value', snapshot => {
+                if(!snapshot.exists()) {
+                    alert("Sala não encontrada com este ID!");
+                    return;
+                }
+                let rKey = null;
+                let rData = null;
+                snapshot.forEach(child => {
+                    rKey = child.key;
+                    rData = child.val();
+                });
+
+                if(rData.passKey === passKey) {
+                    db.ref(`rooms/${rKey}/members/${currentTrainerKey}`).set({
+                        username: currentTrainerData.username,
+                        avatar: currentTrainerData.avatar || ""
+                    }).then(() => {
+                        closeModal();
+                        rotomEnterRoom(rKey, rData);
+                    });
+                } else {
+                    alert("Pass Key incorreta!");
+                }
+            });
+        }
+
+        function rotomEnterRoom(roomKey, roomData) {
+            activeRoomId = roomKey;
+            document.getElementById('pikachu-hub-section').classList.add('hidden');
+            document.getElementById('rotom-room-section').classList.remove('hidden');
+            document.getElementById('rotom-room-name').innerText = roomData.name;
+            document.getElementById('rotom-room-id').innerText = roomData.roomId;
+            document.getElementById('rotom-room-passkey').innerText = roomData.passKey;
+
+            const qrCanvas = document.getElementById('rotom-qrcode-canvas');
+            QRCode.toCanvas(qrCanvas, roomData.roomId, { width: 120 }, function (error) {
+                if (error) console.error(error);
+            });
+
+            if(db) {
+                db.ref(`rooms/${roomKey}/members`).on('value', snap => {
+                    renderMembersList(snap.val() || {});
+                });
+
+                db.ref(`rooms/${roomKey}/drawings/${currentTrainerKey}`).on('value', snap => {
+                    const resultBox = document.getElementById('rotom-result-box');
+                    const targetText = document.getElementById('rotom-secret-target');
+                    if(snap.exists()) {
+                        resultBox.classList.remove('hidden');
+                        targetText.innerText = snap.val();
+                    } else {
+                        resultBox.classList.add('hidden');
+                    }
+                });
+            } else {
+                renderMembersList(roomData.members);
+            }
+        }
+
+        function renderMembersList(members) {
+            const membersList = document.getElementById('rotom-members-list');
+            membersList.innerHTML = '';
+            for(let mKey in members) {
+                let m = members[mKey];
+                let li = document.createElement('li');
+                li.className = "flex items-center gap-2 bg-white p-1.5 rounded-xl border shadow-sm";
+                li.innerHTML = `<div class="w-7 h-7 flex items-center justify-center rounded-full bg-gray-50 border overflow-hidden">${m.avatar || '👤'}</div><span class="font-bold text-xs text-gray-800">${m.username}</span>`;
+                membersList.appendChild(li);
+            }
+        }
+
+        function rotomLeaveRoom() {
+            activeRoomId = null;
+            document.getElementById('rotom-room-section').classList.add('hidden');
+            document.getElementById('pikachu-hub-section').classList.remove('hidden');
+        }
+
+        function rotomDrawNames() {
+            if(!activeRoomId || !db) return alert("Sorteio em tempo real requer Firebase conectado.");
+            
+            db.ref(`rooms/${activeRoomId}`).once('value', snap => {
+                const room = snap.val();
+                const members = room.members || {};
+                const keys = Object.keys(members);
+                
+                if(keys.length < 3) return alert("É necessário pelo menos 3 participantes na sala para realizar o sorteio!");
+
+                let targets = [...keys];
+                let success = false;
+                let assignment = {};
+
+                for(let i = 0; i < 100; i++) {
+                    targets.sort(() => Math.random() - 0.5);
+                    let valid = true;
+                    for(let j = 0; j < keys.length; j++) {
+                        if(keys[j] === targets[j]) {
+                            valid = false;
+                            break;
+                        }
+                    }
+                    if(valid) {
+                        success = true;
+                        for(let j = 0; j < keys.length; j++) {
+                            assignment[keys[j]] = members[targets[j]].username;
+                        }
+                        break;
+                    }
+                }
+
+                if(!success) return alert("Erro ao sortear. Tente novamente!");
+
+                let updates = {};
+                for(let k in assignment) {
+                    updates[`rooms/${activeRoomId}/drawings/${k}`] = assignment[k];
+                }
+                db.ref().update(updates).then(() => {
+                    alert("Sorteio realizado com sucesso! Confira sua tela.");
+                });
+            });
+        }
+    </script>
+</body>
+</html>
